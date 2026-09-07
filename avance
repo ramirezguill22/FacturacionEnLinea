@@ -324,3 +324,85 @@ BLOQUE DE AVANCE 22 MAY 2026 MODIFICACION DE DATOS FISCALES
 190. Archivos modificados para este flujo de modificacion fiscal: netsuite/src/services/customerFiscalInfoService.js, netsuite/src/restlets/validarTicketRestlet.js, netsuite/src/services/usoCfdiCatalogService.js, backend/src/types/netsuite.ts, backend/src/integrations/netsuite/netsuite-restlet-client.ts, backend/src/services/netsuite-catalog.service.ts, backend/src/services/uso-cfdi-catalog.service.ts, backend/src/controllers/catalog.controller.ts, backend/src/routes/catalog.routes.ts, backend/src/services/customer-fiscal-info.service.ts, backend/src/app.ts, app/lib/backend/routes.ts, app/api/catalogos/usos-cfdi/route.ts, app/datos-fiscales/page.tsx, app/datos-fiscales-modificacion/page.tsx y app/globals.css.
 191. Se ejecutaron validaciones de errores sobre los archivos TypeScript y TSX modificados durante esta implementacion sin detectar errores asociados al cambio.
 192. Estado actual: el portal ya permite consultar datos fiscales, entrar a una pantalla de modificacion fiscal, cargar el catalogo de Uso de CFDI y mostrar una interfaz editable condicionada por el RFC del cliente.
+
+--------------------
+BLOQUE DE AVANCE 28 AGO 2026 ROTACION DE CREDENCIALES NETSUITE
+--------------------
+
+193. Se creo recap_28ago26.md como nuevo punto de partida funcional y tecnico del proyecto.
+194. Se revisaron avance, avance.md, instrucciones.txt, recap_15jun26.md y el codigo actual de frontend, backend y NetSuite.
+195. Se confirmo que el frontend y el backend compilan correctamente antes de realizar la rotacion.
+196. Se agregaron llavesOld y llavesNew a .gitignore para impedir que sus credenciales sean versionadas.
+197. llavesOld conserva temporalmente las credenciales anteriores y llavesNew contiene las credenciales nuevas en formato de variables de entorno.
+198. Se confirmo que las credenciales nuevas pertenecen a la misma cuenta y ambiente de NetSuite.
+199. Se confirmo que el token nuevo usa un rol equivalente con permisos verificados para el RESTlet y los registros requeridos.
+200. Se actualizaron en backend/.env solamente NETSUITE_CONSUMER_KEY, NETSUITE_CONSUMER_SECRET, NETSUITE_TOKEN_ID y NETSUITE_TOKEN_SECRET.
+201. Se conservaron sin cambio NETSUITE_ACCOUNT, NETSUITE_REALM y NETSUITE_RESTLET_URL.
+202. Se valido localmente con las credenciales nuevas el caso de ticket encontrado, customerId presente, datos fiscales encontrados y catalogo de Uso de CFDI con 23 opciones.
+203. Se actualizo el servicio cloud-run-portal-facturacion-en-linea en Cloud Run con las cuatro credenciales nuevas.
+204. Revision publicada: cloud-run-portal-facturacion-en-linea-00008-9nk sirviendo el 100 por ciento del trafico.
+205. Se valido directamente en Cloud Run el health, ticket encontrado, datos fiscales y catalogo de Uso de CFDI.
+206. Se valido el portal publico https://facturacion.grupocoresa.com/ de extremo a extremo.
+207. En el portal publico se confirmaron inicio, captura, ticket encontrado, datos de la orden, elegibilidad valida, datos fiscales y pantalla de modificacion con catalogo.
+208. Tambien se confirmaron los casos ticket no encontrado y error de validacion por longitud en el portal publico.
+209. Las credenciales anteriores permanecen activas temporalmente como respaldo de reversion y aun no fueron revocadas en NetSuite.
+210. No se realizaron cambios en la logica funcional del portal durante esta rotacion.
+211. Estado actual: Firebase App Hosting consume Cloud Run y Cloud Run opera correctamente contra NetSuite con las credenciales nuevas.
+
+--------------------
+BLOQUE DE AVANCE 28 AGO 2026 GENERACION Y TIMBRADO DE FACTURA
+--------------------
+
+212. Se confirmo el contrato del RESTlet NSO CORESA RS Portal Timbrado: recibe salesorder y ticket.
+213. Se agrego NETSUITE_INVOICE_RESTLET_URL como configuracion independiente de la URL usada para consultas.
+214. Se agrego NETSUITE_INVOICE_TIMEOUT_MS con valor de 120000 milisegundos, exclusivo para facturacion; las consultas conservan 15000 milisegundos.
+215. El cliente TBA del backend fue generalizado para firmar y llamar ambos RESTlets sin duplicar autenticacion.
+216. Se implemento POST /api/facturas/generar en Express y el proxy homonimo en Next.js.
+217. La pantalla /datos-fiscales sustituyo el placeholder por una confirmacion explicita y envia solo salesorder y ticket.
+218. La UI bloquea dobles envios, muestra el resultado en la misma pantalla y no expone el detalle tecnico interno de NetSuite.
+219. El boton de /datos-fiscales-modificacion permanece pendiente porque los cambios fiscales aun no se persisten.
+220. Se valido que una entrada invalida devuelve HTTP 400 con status error_validacion sin invocar NetSuite.
+221. Se autorizo y ejecuto exactamente una prueba real con la orden OV703355-A y el ticket 2026082814058062780.
+222. La llamada inicial expiro con HTTP 504 a los 15 segundos, pero NetSuite termino la operacion y se confirmo manualmente que la factura fue creada y timbrada.
+223. El ticket 2026082814058062780 queda bloqueado para nuevas pruebas y nunca debe reintentarse.
+224. Regla operativa: un timeout o resultado ambiguo no autoriza reintento automatico; primero debe verificarse el estado en NetSuite.
+225. El backend fue publicado en Cloud Run con la revision cloud-run-portal-facturacion-en-linea-00011-vjp sirviendo el 100 por ciento del trafico.
+226. Se validaron health, rechazo seguro del endpoint de factura y regresion de ticket, cliente y catalogo en el backend publicado.
+227. El frontend fue publicado desde el commit 12a0886c9ba17a2e5bee24714e977cf2f15ec2ae en Firebase App Hosting.
+228. La revision activa facturacion-build-invoice-12a0886 sirve el 100 por ciento del trafico y corresponde al mismo commit.
+229. Se confirmo HTTP 200 en https://facturacion.grupocoresa.com/ y HTTP 400 controlado para una solicitud de factura invalida.
+230. Estado actual: la generacion y timbrado estan operativos desde /datos-fiscales; falta persistencia fiscal, entrega de PDF/XML y consulta de estatus.
+
+--------------------
+BLOQUE DE AVANCE 31 AGO 2026 PRUEBA PUBLICA DE FACTURACION
+--------------------
+
+231. Se ejecuto una prueba transaccional desde el portal publico con la orden OV703389-A y el ticket 2026082814528063115.
+232. El portal mostro la confirmacion explicita antes de iniciar la operacion y bloqueo el boton mientras se generaba la factura.
+233. La operacion termino dentro de la espera configurada y la UI mostro Factura creada y timbrada correctamente.
+234. Factura generada: SSP59917.
+235. Fecha de timbrado informada: 2026-08-28T22:08:48.518Z.
+236. El resultado incluyo UUID, confirmando que el timbrado fue satisfactorio.
+237. El ticket 2026082814528063115 queda bloqueado y no debe reutilizarse ni reintentarse.
+238. Estado confirmado: el flujo portal -> Firebase -> Cloud Run -> NetSuite funciona de punta a punta para generacion y timbrado.
+
+--------------------
+BLOQUE DE AVANCE 7 SEP 2026 MODIFICACION FISCAL POR FACTURA
+--------------------
+
+239. La consulta fiscal se amplio para precargar correo, calle, colonia, estado, pais, codigo postal y delegacion o municipio.
+240. Se agregaron los endpoints GET /api/catalogos/estados y GET /api/catalogos/regimenes-fiscales.
+241. El formulario /datos-fiscales-modificacion ahora contiene los 11 campos definidos en el contrato y permite editar el RFC generico.
+242. El pais se muestra visualmente como Mexico y conserva internamente el ID 157.
+243. POST /api/facturas/generar admite el objeto opcional datosFacturacion y conserva compatibilidad con el request anterior.
+244. Los IDs de estado, pais, usoCfdi y regimen se envian como numeros; los textos se conservan como fueron capturados.
+245. Los datos editados se usan solo para la factura solicitada y no actualizan el Customer.
+246. Se implemento un modal de confirmacion con resumen de compra y datos fiscales antes del envio.
+247. Se agrego bloqueo sincronico contra doble clic y se mantiene la regla de no reintentar ante timeout o resultado ambiguo.
+248. La UI presenta resultados de exito o error basandose en success y estatusTimbrado, sin exponer detalles tecnicos de NetSuite.
+249. Se corrigio el ancho de los selectores fiscales para evitar desbordamiento en pantallas moviles.
+250. El backend se publico en Cloud Run con la revision cloud-run-portal-facturacion-en-linea-00012-74z y 100 por ciento del trafico.
+251. La validacion publica no transaccional confirmo health, 33 estados, 24 regimenes, consulta fiscal ampliada y rechazo HTTP 400 para datos incompletos.
+252. El flujo visual se valido con respuestas HTTP interceptadas de exito, error y timeout; no se genero ninguna factura real.
+253. Firebase App Hosting publico correctamente el commit final de esta entrega.
+254. El dominio https://facturacion.grupocoresa.com/ respondio HTTP 200 y mostro el formulario completo y el modal de confirmacion.

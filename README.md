@@ -8,6 +8,9 @@ Portal web en Next.js para validar tickets de facturacion contra un backend inte
 - Pantalla de captura en `/iniciar-facturacion`
 - Pantalla de resultado en `/resultado-validacion`
 - Ruta interna del frontend en `POST /api/tickets/validar`
+- Generacion y timbrado desde `/datos-fiscales` mediante `POST /api/facturas/generar`
+- Modificacion de datos fiscales para una factura desde `/datos-fiscales-modificacion`
+- Catalogos de Regimen fiscal y Estado disponibles mediante rutas internas del portal
 - Backend Express desplegable en Cloud Run
 - Integracion real con NetSuite desde el backend
 - Precarga opcional del ticket por URL en `/iniciar-facturacion?ticket=VALOR_CAPTURADO`
@@ -20,6 +23,13 @@ Portal web en Next.js para validar tickets de facturacion contra un backend inte
 3. El frontend llama a `POST /api/tickets/validar`.
 4. El backend consulta NetSuite y devuelve una respuesta normalizada.
 5. La UI muestra el resultado en la pantalla de validacion.
+6. Si el ticket es elegible, el usuario revisa sus datos fiscales y puede generar la factura con los datos actuales.
+7. Si necesita corregirlos, abre `/datos-fiscales-modificacion`, edita todos los campos y revisa un resumen en un modal.
+8. Al confirmar, el portal envia `salesorder`, `ticket` y `datosFacturacion` al mismo endpoint de facturacion.
+
+Los cambios capturados se aplican solo a esa factura y no modifican el registro Customer en NetSuite. Los campos de catalogo se envian como IDs internos y el pais se fija internamente como Mexico (`157`).
+
+La facturacion no se reintenta automaticamente ante timeout o respuesta ambigua, porque NetSuite puede completar la operacion despues de que expire la espera HTTP.
 
 ## Ejecucion local del frontend
 

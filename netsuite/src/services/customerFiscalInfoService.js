@@ -11,7 +11,7 @@ define(["N/record", "N/search"], function(record, search) {
     };
   }
 
-  function getDefaultBillingZip(customerId) {
+  function getDefaultBillingAddress(customerId) {
     const customerRecord = record.load({
       type: record.Type.CUSTOMER,
       id: customerId,
@@ -36,13 +36,31 @@ define(["N/record", "N/search"], function(record, search) {
         line: line
       });
 
-      return addressSubrecord.getValue({ fieldId: "zip" }) || "";
+      return {
+        calle: addressSubrecord.getValue({ fieldId: "addr1" }) || "",
+        colonia: addressSubrecord.getValue({ fieldId: "addr2" }) || "",
+        estadoId: addressSubrecord.getValue({ fieldId: "state" }) || "",
+        estado: addressSubrecord.getText({ fieldId: "state" }) || "",
+        paisId: "157",
+        pais: "México",
+        codigoPostal: addressSubrecord.getValue({ fieldId: "zip" }) || "",
+        delegacion: addressSubrecord.getValue({ fieldId: "city" }) || ""
+      };
     }
 
-    return "";
+    return {
+      calle: "",
+      colonia: "",
+      estadoId: "",
+      estado: "",
+      paisId: "157",
+      pais: "México",
+      codigoPostal: "",
+      delegacion: ""
+    };
   }
 
-  function buildEncontradoResponse(customerId, result, codigoPostal) {
+  function buildEncontradoResponse(customerId, result, billingAddress) {
     return {
       ok: true,
       status: "encontrado",
@@ -50,10 +68,19 @@ define(["N/record", "N/search"], function(record, search) {
       customerId: customerId,
       razonSocial: result.getValue({ name: "custentity_cfdi_nombrefiscal" }),
       rfc: result.getValue({ name: "custentity_rfc" }),
+      correo: result.getValue({ name: "email" }),
       usoCfdiId: result.getValue({ name: "custentity_cte_usocfdi" }),
       usoCfdi: result.getText({ name: "custentity_cte_usocfdi" }),
+      regimenFiscalId: result.getValue({ name: "custentity_regimenfiscal_ce" }),
       regimenFiscal: result.getText({ name: "custentity_regimenfiscal_ce" }),
-      codigoPostal: codigoPostal
+      calle: billingAddress.calle,
+      colonia: billingAddress.colonia,
+      estadoId: billingAddress.estadoId,
+      estado: billingAddress.estado,
+      paisId: billingAddress.paisId,
+      pais: billingAddress.pais,
+      codigoPostal: billingAddress.codigoPostal,
+      delegacion: billingAddress.delegacion
     };
   }
 
@@ -64,6 +91,7 @@ define(["N/record", "N/search"], function(record, search) {
       columns: [
         search.createColumn({ name: "custentity_cfdi_nombrefiscal" }),
         search.createColumn({ name: "custentity_rfc" }),
+        search.createColumn({ name: "email" }),
         search.createColumn({ name: "custentity_cte_usocfdi" }),
         search.createColumn({ name: "custentity_regimenfiscal_ce" })
       ]
@@ -75,7 +103,7 @@ define(["N/record", "N/search"], function(record, search) {
       return buildNoEncontradoResponse(customerId);
     }
 
-    return buildEncontradoResponse(customerId, results[0], getDefaultBillingZip(customerId));
+    return buildEncontradoResponse(customerId, results[0], getDefaultBillingAddress(customerId));
   }
 
   return {

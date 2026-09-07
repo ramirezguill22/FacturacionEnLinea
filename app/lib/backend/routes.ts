@@ -1,6 +1,8 @@
 export const backendRoutes = {
   catalogos: {
-    usosCfdi: "/api/catalogos/usos-cfdi"
+    usosCfdi: "/api/catalogos/usos-cfdi",
+    regimenesFiscales: "/api/catalogos/regimenes-fiscales",
+    estados: "/api/catalogos/estados"
   },
   clientes: {
     datosFiscales: "/api/clientes/datos-fiscales"

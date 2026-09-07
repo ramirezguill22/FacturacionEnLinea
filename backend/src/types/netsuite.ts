@@ -10,9 +10,24 @@ export type NetSuiteUsoCfdiCatalogRequest = {
   catalogId: "customlist_cfdi_uso";
 };
 
+export type NetSuiteInvoiceFiscalData = {
+  nombre: string;
+  rfc: string;
+  correo: string;
+  calle: string;
+  colonia: string;
+  estado: number;
+  pais: 157;
+  cp: string;
+  usoCfdi: number;
+  regimen: number;
+  delegacion: string;
+};
+
 export type NetSuiteInvoiceRequest = {
   salesorder: string;
   ticket: string;
+  datosFacturacion?: NetSuiteInvoiceFiscalData;
 };
 
 export type InvoiceStampingStatus = "EXITO" | "ERROR";
@@ -81,10 +96,19 @@ export type NetSuiteCustomerFiscalInfoResponse = {
   customerId?: string;
   razonSocial?: string;
   rfc?: string;
+  correo?: string;
   usoCfdiId?: string;
   usoCfdi?: string;
+  regimenFiscalId?: string;
   regimenFiscal?: string;
+  calle?: string;
+  colonia?: string;
+  estadoId?: string;
+  estado?: string;
+  paisId?: string;
+  pais?: string;
   codigoPostal?: string;
+  delegacion?: string;
   detail?: string;
 };
 
@@ -130,10 +154,19 @@ export type CustomerFiscalInfoApiResponse = {
     customerId?: string;
     razonSocial?: string;
     rfc?: string;
+    correo?: string;
     usoCfdiId?: string;
     usoCfdi?: string;
+    regimenFiscalId?: string;
     regimenFiscal?: string;
+    calle?: string;
+    colonia?: string;
+    estadoId?: string;
+    estado?: string;
+    paisId?: string;
+    pais?: string;
     codigoPostal?: string;
+    delegacion?: string;
   };
 };
 

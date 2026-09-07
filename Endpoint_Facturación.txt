@@ -1,0 +1,180 @@
+Nombre del script restlet en Netsuite
+    NSO CORESA RS Portal Timbrado
+URL
+    https://4963265.restlets.api.netsuite.com/app/site/hosting/restlet.nl?script=1363&deploy=1
+
+CONTEXTO
+
+Cuando un ticket en el portal de facturación es valido y revisa la sección "Datos fiscales del cliente" tiene 2 caminos definidos por botones de acción en el portal:
+
+    1.- Generar y envíar factura
+    2.- Modificar datos fiscales
+
+    El detalle del punto 1 es el siguiente:
+
+    1.1- Si el usuario pulsa el boton "Generar y envíar factura" entonces debe llamarse el endpoint de facturación: https://4963265.restlets.api.netsuite.com/app/site/hosting/restlet.nl?script=1363&deploy=1 el cual espera un Json con la siguiente información:
+
+        Ejemplo Json:
+                        {
+                            "salesorder": "OV485573-A",
+                            "ticket": "00098765",
+                        }
+
+    Dependiendo del resultado del procesamiento del Restlet:
+
+    1.1.a  se regresa una respuesta fallida de este tipo:
+    {
+        "success": false,
+        "estatusTimbrado": "ERROR",
+        "mensaje": "La factura se creo pero el timbrado no fue exitoso. Se requiere intervencion manual.",
+        "data": {
+                "ovInternalId": 7982855,
+                "salesorder": "OV694671-A",
+                "facturaInternalId": 8012673,
+                "facturaTranId": "CMY16983",
+                "ticket": "2026072907157982855",
+                "uuid": null,
+                "fechaTimbrado": null,
+                "registroPersonalizadoId": 1
+        },
+        "error": {
+                  "etapa": "TIMBRADO",
+                  "codigo": null,
+                  "detalle": "Error al invocar el servicio de timbrado: Ha proporcionado un ID de script o ID interno no válido: customscript_nso_autostamping_ss"
+        }
+    }
+
+    1.1.b se regresa una respuesta exitosa de este tipo:
+                {
+                    "success": true,
+                    "estatusTimbrado": "EXITO",
+                    "mensaje": "Factura creada y timbrada correctamente.",
+                    "data": {
+                        "ovInternalId": 8036174,
+                        "salesorder": "OV700467-A",
+                        "facturaInternalId": 8036544,
+                        "facturaTranId": "S626155",
+                        "ticket": "2026082615308936174",
+                        "uuid": "fe6d7b56-8328-45b5-b1e4-80c3c8c03142",
+                        "fechaTimbrado": "2026-08-19T00:30:38.649Z",
+                        "registroPersonalizadoId": 383
+                    }
+                }
+
+    El detalle del punto 2 es el siguiente:
+
+    2.1 Modificar datos fiscales. En este momento, cuándo en el portal de facturación es solicitado modificar datos fiscales (boton en portal: Modificar datos fiscales), el usuario del portal pasa a una pantalla con 2 secciones:
+    -Datos de la compra: Se visualizan Ticket, Orden de Venta y total de la orden.
+    - Información Fiscal localizada, se visualiza los campos:
+    -- Razón social (no modificable) [Texto]
+    -- RFC (no modificable) [Texto]
+    -- Régimen Fiscal (No modificable) [Lista/catalogo]
+    -- Código Postal (Modificable)[texto]
+    -- Uso de CFDI (modificable)[Lsita/catalogo]
+
+    2.2 Modificación a la sección Modificar datos fiscales
+    - Donde se indica "Revisa y ajusta los campos editables antes de continuar con el proceso de facturación." debe decir: Revisa y ajusta los campos editables en base tu constancia de situación fiscal recientemente actualizada antes de continuar con el proceso de facturación. y destaca un poco más esta sección
+    - Sección Datos de la compra sin cambios
+    - En sección Información Fiscal localizada se debe mejorar la experiencia de usuario y los campos Razón social, RFC, Régimen Fiscal, Código Postal, Uso de CFDI DEBEN ser modificables por el usuario y se deben agregar tambien los siguientes campos modificables para que el formulario de entrada quede en el siguiente Orden:
+    --Razón Social / Nombre (Modificable) [Tipo Texto] [Obligatorio]
+    --RFC (Modificable) [Tipo Texto] [Obligatorio]
+    --Correo (Modificable) [Tipo Texto] [Obligatorio]
+    --Calle (Modificable) [Tipo Texto] [Obligatorio]
+    --Colonia (Modificable) [Tipo Texto] [Obligatorio]
+    --Estado (Modificable) [Catalogo] [Obligatorio]
+    --País (No Modificable) [Tipo Texto = México] [Informativo Desabilitado]
+    --Código Postal (Modificable) [Tipo Texto] [Obligatorio]
+    --Delegación (Modificable) [Tipo Texto] [Obligatorio]
+    --Uso de CFDI (Modificable) [Catalogo] [Obligatorio]
+    --Régimen Fiscal (Modificable) [Catalogo] [Obligatorio]
+
+    2.3 cuándo todos los campos esten llenos, el portal debe preguntar nuevamente si la modificación  a los datos se encuentra correcta para proceder, si la confirmación el usuario en afirmativa, se enviaran los datos en formato JSON aun endpoint, donde los datos de los catalogos deben ser los correspondinetes a los id internos de las opciones que corresponden al archivo Catalogos., el Json formado debe ser de esta forma
+
+
+    2.3.A respuesta a dudas:
+        1. Es el mismo endpoint; en el ejemplo se muestra con comillas
+        2. no se haran cambios en el customer, unicamente debes enviar los valores exactamente como los escribio el usuario en el portal cómo los pide el nuevo JSON tomando cuidado en envíar los id de los catalogos no los textos;
+        3. La dirección que se debe mostrar es la dirección relacionada al cliente que esta en la orden de venta y si es correctc es la dirección de facturación predeterminada del customer.
+        4. Si el timbrado es correcto o incorrecto  puedes consultar en 1.1.a y 1.1.b los estados y correcto si hay falla debe mandar un mensaje que indique,"Estimado cliente:  Hubo un error al generar su factura en línea, por favor comunicarse con el área de atención a clientes al teléfono 01800 700 5050 o escribanos al correo [atencion.clientes@grupocoresa.com](mailto:atencion.clientes@grupocoresa.com) y con gusto le atenderemos. Pedimos disculpas por las molestias causadas. Atentamente: [https://www.grupocoresa.com/](https://www.grupocoresa.com/)" y si hay exito debe indicar Factura creada con Exito de una forma elegante; 5. realizar los endpoints para Régimen fiscal y Estado
+        5. Crea los endpoints para Régimen y Estado
+        6.Ok, los formatos estan aceptados y asegura guiar al usuario siendo intuitivos los cambios
+        7.Ok adelante con la pantalla mondal
+        8.al igual que el punto 1.1.a  se regresa la respuesta en statusTimbrado y  "success", por el momento basemonos en estos 2 unicamente
+        9.El Json adicional para el mismo endopoint  https://4963265.restlets.api.netsuite.com/app/site/hosting/restlet.nl?script=1363&deploy=1 es el siguiente
+
+ Petición
+    {
+    "salesorder": "OV485573-A",
+    "ticket": "00098765",
+    "datosFacturacion": {
+        "nombre": "EMPRESA DEMO SA DE CV",
+        "rfc": "XAXX010101000",
+        "correo": "facturacion@dominio.com",
+        "calle": "Av. Reforma 123",
+        "colonia": "Juárez",
+        "estado": 514,
+        "pais": 157,
+        "cp": "06600",
+        "usoCfdi": 23,
+        "regimen": 11,
+        "delegacion": "Benito Juárez"
+    }
+}
+
+ Respuesta
+     {
+  "success": false,
+  "estatusTimbrado": "ERROR",
+  "mensaje": "La factura se creo pero el timbrado no fue exitoso. Se requiere intervención manual.",
+  "data": {
+    "ovInternalId": 7982855,
+    "salesorder": "OV694671-A",
+    "facturaInternalId": 8012673,
+    "facturaTranId": "CM16983",
+    "ticket": "2026072907159782855",
+    "uuid": null,
+    "fechaTimbrado": null,
+    "registroPersonalizadoId": 1
+  },
+  "error": [
+    {
+      "etapa": "TIMBRADO",
+      "codigo": null,
+      "detalle": "Error al invocar el servicio de timbrado: Ha proporcionado un ID de script o ID interno no válido: customscript_nso_autostamping_ss"
+    }
+  ]
+}
+        10.El JSON deben esta en el formato correcto, solo revisar
+        11. ampliar la consulta para precargar correo, calle, colonia, estado, país y delegación.
+
+
+
+ESTADO DE IMPLEMENTACION 7 SEP 2026
+
+    - Endpoint del portal y Cloud Run: POST /api/facturas/generar.
+    - El navegador no llama directamente a NetSuite.
+    - Flujo: /datos-fiscales o /datos-fiscales-modificacion -> proxy Next.js -> Cloud Run -> RESTlet de timbrado.
+    - El request admite salesorder y ticket, con datosFacturacion opcional para conservar compatibilidad con el flujo original.
+    - datosFacturacion valida los campos obligatorios y envia estado, pais, usoCfdi y regimen como IDs internos numericos.
+    - El pais se muestra como Mexico en la UI y se envia internamente con ID 157.
+    - Los datos editados se aplican unicamente a la factura solicitada; no se modifica el Customer.
+    - Timeout exclusivo de facturacion: 120000 milisegundos.
+    - No existe reintento automatico.
+    - Un timeout o respuesta ambigua requiere verificar primero el resultado en NetSuite.
+    - La pantalla /datos-fiscales exige confirmacion y bloquea envios duplicados.
+    - La pantalla /datos-fiscales-modificacion permite editar los 11 campos, presenta un modal de confirmacion y bloquea envios duplicados.
+    - La UI determina el resultado usando success y estatusTimbrado.
+    - Backend publicado en la revision cloud-run-portal-facturacion-en-linea-00012-74z.
+    - Frontend publicado por Firebase App Hosting desde el commit final de esta entrega.
+    - El rollout publico de App Hosting termino correctamente.
+    - Validacion publica no transaccional: health correcto, 33 estados, 24 regimenes, consulta fiscal ampliada y payload incompleto rechazado con HTTP 400.
+
+PRUEBA PUBLICA SATISFACTORIA 31 AGO 2026
+
+    - Orden: OV703389-A.
+    - Ticket: 2026082814528063115.
+    - Factura generada: SSP59917.
+    - Resultado: factura creada y timbrada correctamente.
+    - Fecha de timbrado: 2026-08-28T22:08:48.518Z.
+    - La respuesta incluyo UUID.
+    - El ticket queda bloqueado y no debe reutilizarse ni reintentarse.

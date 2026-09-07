@@ -40,10 +40,19 @@ function normalizeCustomerFiscalInfoResponse(
       customerId: result.customerId ?? requestedCustomerId,
       razonSocial: result.razonSocial,
       rfc: result.rfc,
+      correo: result.correo,
       usoCfdiId: result.usoCfdiId,
       usoCfdi: result.usoCfdi,
+      regimenFiscalId: result.regimenFiscalId,
       regimenFiscal: result.regimenFiscal,
-      codigoPostal: result.codigoPostal
+      calle: result.calle,
+      colonia: result.colonia,
+      estadoId: result.estadoId,
+      estado: result.estado,
+      paisId: result.paisId,
+      pais: result.pais,
+      codigoPostal: result.codigoPostal,
+      delegacion: result.delegacion
     }
   };
 }
