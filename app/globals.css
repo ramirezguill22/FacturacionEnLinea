@@ -427,6 +427,10 @@ a {
   padding: 36px;
 }
 
+.portal-result-card {
+  min-width: 0;
+}
+
 .portal-section-head {
   display: grid;
   gap: 14px;
@@ -483,6 +487,18 @@ a {
   line-height: 1.6;
 }
 
+.portal-guidance-box.is-success {
+  border-left-color: #238b57;
+  background: #eef9f2;
+  color: #174c32;
+}
+
+.portal-guidance-box.is-error {
+  border-left-color: var(--portal-danger);
+  background: #fff5f2;
+  color: var(--portal-danger);
+}
+
 .portal-fiscal-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -510,6 +526,86 @@ a {
 
 .portal-fiscal-field--wide {
   grid-column: 1 / -1;
+}
+
+.portal-result-summary.portal-fiscal-editor {
+  position: relative;
+  overflow: hidden;
+  border-color: #9bcfb3;
+  background: linear-gradient(180deg, #f2fbf5 0%, #e8f6ed 100%);
+  box-shadow:
+    inset 5px 0 0 #238b57,
+    0 16px 36px rgba(28, 121, 70, 0.1);
+}
+
+.portal-fiscal-editor__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.portal-fiscal-editor__head > div {
+  display: grid;
+  gap: 8px;
+}
+
+.portal-fiscal-editor__head strong {
+  color: #174c32;
+  font-size: 1.25rem;
+}
+
+.portal-fiscal-editor__badge {
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  border: 1px solid #9bcfb3;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17653d;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.portal-fiscal-editor__guidance {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 3px solid #238b57;
+  background: rgba(255, 255, 255, 0.72);
+  color: #294d3a;
+  line-height: 1.55;
+}
+
+.portal-fiscal-editor .portal-input:not(:disabled) {
+  border-color: #a8cdb8;
+  background: #ffffff;
+}
+
+.portal-fiscal-editor .portal-input:not(:disabled):hover {
+  border-color: #5ea57e;
+}
+
+.portal-fiscal-editor .portal-input:focus {
+  border-color: #238b57;
+  box-shadow: 0 0 0 4px rgba(35, 139, 87, 0.14);
+}
+
+.portal-fiscal-editor .portal-input:disabled {
+  border-style: dashed;
+  border-color: #bad0c3;
+  background: #e3eee7;
+}
+
+.portal-fiscal-field small {
+  color: #587064;
+  font-size: 0.78rem;
+}
+
+.portal-fiscal-editor__next-step {
+  align-self: center;
+  max-width: 360px;
+  color: #456557;
+  font-size: 0.84rem;
+  line-height: 1.45;
 }
 
 .portal-info-box,
@@ -709,9 +805,65 @@ a {
   margin-top: 24px;
 }
 
+.portal-confirmation-modal.is-processing .portal-confirmation-summary {
+  opacity: 0.58;
+}
+
+.portal-invoice-processing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid #9bcfb3;
+  background: #eef9f2;
+  color: #174c32;
+}
+
+.portal-invoice-processing > div {
+  display: grid;
+  gap: 4px;
+}
+
+.portal-invoice-processing span:last-child {
+  color: #456557;
+  font-size: 0.88rem;
+}
+
+.portal-spinner {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(35, 139, 87, 0.22);
+  border-top-color: #238b57;
+  border-radius: 50%;
+  animation: portal-spin 0.8s linear infinite;
+}
+
+.portal-spinner--button {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.38);
+  border-top-color: #ffffff;
+}
+
+@keyframes portal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-spinner {
+    animation-duration: 1.6s;
+  }
+}
+
 .portal-invoice-result {
   display: grid;
   gap: 18px;
+  min-width: 0;
   padding: 30px;
   border: 1px solid;
   border-radius: 8px;
@@ -736,6 +888,7 @@ a {
 .portal-support-links a {
   color: var(--portal-cyan-deep);
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
 .portal-transaction-warning {
@@ -839,6 +992,14 @@ a {
 
   .portal-fiscal-field--wide {
     grid-column: auto;
+  }
+
+  .portal-fiscal-editor__head {
+    display: grid;
+  }
+
+  .portal-fiscal-editor__badge {
+    width: fit-content;
   }
 
   .portal-modal-backdrop {

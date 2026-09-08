@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 type CustomerFiscalInfoResponse = {
@@ -56,6 +56,7 @@ function FiscalDataPageContent() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isGeneratingInvoice, setIsGeneratingInvoice] = useState(false);
   const [invoiceResult, setInvoiceResult] = useState<InvoiceResponse | null>(null);
+  const invoiceRequestStarted = useRef(false);
 
   useEffect(() => {
     if (!customerId) {
@@ -113,7 +114,7 @@ function FiscalDataPageContent() {
   }, [customerId]);
 
   async function handleGenerateInvoice() {
-    if (isGeneratingInvoice || invoiceResult) {
+    if (invoiceRequestStarted.current || isGeneratingInvoice || invoiceResult) {
       return;
     }
 
@@ -133,6 +134,7 @@ function FiscalDataPageContent() {
       return;
     }
 
+    invoiceRequestStarted.current = true;
     setIsGeneratingInvoice(true);
 
     try {
@@ -159,6 +161,8 @@ function FiscalDataPageContent() {
       setIsGeneratingInvoice(false);
     }
   }
+
+  const isInvoiceSuccess = invoiceResult?.success === true && invoiceResult.estatusTimbrado === "EXITO";
 
   return (
     <div className="portal-page">
@@ -268,7 +272,7 @@ function FiscalDataPageContent() {
               <div className="portal-result-summary__head">
                 <span className="portal-eyebrow">Resultado de facturación</span>
                 <strong>
-                  {invoiceResult.success
+                  {isInvoiceSuccess
                     ? "Factura creada y timbrada correctamente"
                     : invoiceResult.data?.facturaInternalId
                       ? "Factura creada con timbrado pendiente"
@@ -309,7 +313,7 @@ function FiscalDataPageContent() {
                     </div>
                   ) : null}
 
-                  {!invoiceResult.success && invoiceResult.error?.etapa ? (
+                  {!isInvoiceSuccess && invoiceResult.error?.etapa ? (
                     <div className="portal-result-meta">
                       <span className="portal-result-meta__label">Etapa pendiente</span>
                       <strong className="portal-result-meta__value">
@@ -319,6 +323,16 @@ function FiscalDataPageContent() {
                   ) : null}
                 </div>
               ) : null}
+            </div>
+          ) : null}
+
+          {isGeneratingInvoice ? (
+            <div className="portal-invoice-processing" role="status" aria-live="polite">
+              <span className="portal-spinner" aria-hidden="true" />
+              <div>
+                <strong>Procesando tu solicitud</strong>
+                <span>Este proceso puede tardar unos momentos. No cierres ni actualices esta ventana.</span>
+              </div>
             </div>
           ) : null}
 
@@ -336,7 +350,12 @@ function FiscalDataPageContent() {
                 disabled={isGeneratingInvoice}
                 onClick={handleGenerateInvoice}
               >
-                {isGeneratingInvoice ? "Generando factura..." : "Generar y enviar factura"}
+                {isGeneratingInvoice ? (
+                  <>
+                    <span className="portal-spinner portal-spinner--button" aria-hidden="true" />
+                    Generando factura
+                  </>
+                ) : "Generar y enviar factura"}
               </button>
             ) : null}
             {result?.data && result.success && !invoiceResult ? (

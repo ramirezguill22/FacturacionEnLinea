@@ -311,12 +311,26 @@ function FiscalDataModificationPageContent() {
       <section className="portal-grid-two portal-grid-single">
         <div className="portal-card portal-result-card">
           <div className="portal-section-head">
-            <span className="portal-eyebrow">Siguiente paso</span>
-            <h1>Modificación de datos fiscales</h1>
-            <div className="portal-guidance-box">
-              Revisa y ajusta los campos editables con base en tu constancia de situación fiscal
-              recientemente actualizada antes de continuar con el proceso de facturación.
-            </div>
+            <span className="portal-eyebrow">{invoiceResult ? "Proceso finalizado" : "Siguiente paso"}</span>
+            <h1>
+              {invoiceResult
+                ? isInvoiceSuccess
+                  ? "Factura generada"
+                  : "Resultado de facturación"
+                : "Modificación de datos fiscales"}
+            </h1>
+            {invoiceResult ? (
+              <div className={`portal-guidance-box ${isInvoiceSuccess ? "is-success" : "is-error"}`}>
+                {isInvoiceSuccess
+                  ? "La operación terminó correctamente. Consulta a continuación los datos de tu factura."
+                  : "La operación terminó con una incidencia. Consulta a continuación las indicaciones de atención."}
+              </div>
+            ) : (
+              <div className="portal-guidance-box">
+                Revisa y ajusta los campos editables con base en tu constancia de situación fiscal
+                recientemente actualizada antes de continuar con el proceso de facturación.
+              </div>
+            )}
           </div>
 
           {isLoading ? (
@@ -406,11 +420,19 @@ function FiscalDataModificationPageContent() {
                 </div>
               ) : null}
 
-              <form className="portal-result-summary" onSubmit={handleReview}>
-                  <div className="portal-result-summary__head">
-                    <span className="portal-eyebrow">Información fiscal localizada</span>
-                    <strong>Datos fiscales para la factura</strong>
+              <form className="portal-result-summary portal-fiscal-editor" onSubmit={handleReview}>
+                  <div className="portal-fiscal-editor__head">
+                    <div>
+                      <span className="portal-eyebrow">Información fiscal localizada</span>
+                      <strong>Actualiza los datos de esta factura</strong>
+                    </div>
+                    <span className="portal-fiscal-editor__badge">Campos obligatorios</span>
                   </div>
+
+                  <p className="portal-fiscal-editor__guidance">
+                    Revisa cada campo y modifica únicamente la información que necesites corregir.
+                    Al continuar podrás confirmar todos los datos antes de generar la factura.
+                  </p>
 
                   <div className="portal-fiscal-form-grid">
                     <label className="portal-fiscal-field portal-fiscal-field--wide">
@@ -443,6 +465,7 @@ function FiscalDataModificationPageContent() {
                     <label className="portal-fiscal-field">
                       <span>País</span>
                       <input className="portal-input" value={MEXICO_COUNTRY_NAME} disabled />
+                      <small>Dato fijo para esta facturación</small>
                     </label>
                     <label className="portal-fiscal-field">
                       <span>Código postal</span>
@@ -472,6 +495,7 @@ function FiscalDataModificationPageContent() {
                     <button type="submit" className="portal-button portal-button--success" disabled={isGeneratingInvoice}>
                       Revisar datos y continuar
                     </button>
+                    <span className="portal-fiscal-editor__next-step">No se generará la factura hasta que confirmes el resumen.</span>
                   </div>
               </form>
             </div>
@@ -496,12 +520,28 @@ function FiscalDataModificationPageContent() {
 
       {isConfirmationOpen ? (
         <div className="portal-modal-backdrop">
-          <section className="portal-confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="invoice-confirmation-title" aria-describedby="invoice-confirmation-description">
+          <section className={`portal-confirmation-modal ${isGeneratingInvoice ? "is-processing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="invoice-confirmation-title" aria-describedby="invoice-confirmation-description">
             <div className="portal-confirmation-modal__head">
-              <span className="portal-eyebrow">Confirmación final</span>
-              <h2 id="invoice-confirmation-title">¿Los datos para tu factura son correctos?</h2>
-              <p id="invoice-confirmation-description">Revisa la información. Después de confirmar comenzará la creación y el timbrado de la factura.</p>
+              <span className="portal-eyebrow">{isGeneratingInvoice ? "Facturación en proceso" : "Confirmación final"}</span>
+              <h2 id="invoice-confirmation-title">
+                {isGeneratingInvoice ? "Estamos generando tu factura" : "¿Los datos para tu factura son correctos?"}
+              </h2>
+              <p id="invoice-confirmation-description">
+                {isGeneratingInvoice
+                  ? "Espera mientras se crea y timbra la factura. No cierres ni actualices esta ventana."
+                  : "Revisa la información. Después de confirmar comenzará la creación y el timbrado de la factura."}
+              </p>
             </div>
+
+            {isGeneratingInvoice ? (
+              <div className="portal-invoice-processing" role="status" aria-live="polite">
+                <span className="portal-spinner" aria-hidden="true" />
+                <div>
+                  <strong>Procesando tu solicitud</strong>
+                  <span>Este proceso puede tardar unos momentos.</span>
+                </div>
+              </div>
+            ) : null}
 
             <div className="portal-confirmation-summary">
               <div><span>Orden de venta</span><strong>{salesOrderTranId}</strong></div>
@@ -519,7 +559,12 @@ function FiscalDataModificationPageContent() {
                 Regresar y corregir
               </button>
               <button type="button" className="portal-button portal-button--success" onClick={handleGenerateInvoice} disabled={isGeneratingInvoice}>
-                {isGeneratingInvoice ? "Generando factura..." : "Confirmar y generar factura"}
+                {isGeneratingInvoice ? (
+                  <>
+                    <span className="portal-spinner portal-spinner--button" aria-hidden="true" />
+                    Generando factura
+                  </>
+                ) : "Confirmar y generar factura"}
               </button>
             </div>
           </section>
