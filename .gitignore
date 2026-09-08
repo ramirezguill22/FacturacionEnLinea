@@ -13,3 +13,18 @@ yarn-error.log*
 pnpm-debug.log*
 .DS_Store
 *.tsbuildinfo
+
+# Documentacion local de seguimiento del proyecto
+/README.md
+/agents.md
+/agents_inicial.md
+/avance
+/avance.md
+/cloud-run.txt
+/Endpoint_Facturación.txt
+/fase 5.4 CloudRun.txt
+/fase 5.5 cierre funcional.txt
+/instrucciones.txt
+/Memoria.md
+/recap_*.md
+/DocsAndHelp/
