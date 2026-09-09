@@ -128,7 +128,7 @@ function BillingStartPageContent() {
               type="text"
               inputMode="text"
               maxLength={64}
-              pattern="[A-Za-z0-9_-]+"
+              pattern={"[A-Za-z0-9_\\-]+"}
               autoComplete="off"
               spellCheck={false}
               placeholder="Ingresa tu número de folio o ticket"
