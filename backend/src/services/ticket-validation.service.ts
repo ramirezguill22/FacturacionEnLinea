@@ -12,6 +12,9 @@ type TicketValidationRequest = {
   numeroTicket?: unknown;
 };
 
+const MAX_TICKET_LENGTH = 64;
+const TICKET_PATTERN = /^[A-Za-z0-9_-]+$/;
+
 function normalizeTicketValue(ticketValue: unknown): string {
   if (typeof ticketValue !== "string") {
     throw new AppError("El número de ticket no es válido");
@@ -29,6 +32,13 @@ function normalizeTicketValue(ticketValue: unknown): string {
     );
   }
 
+  if (
+    normalizedTicket.length > MAX_TICKET_LENGTH ||
+    !TICKET_PATTERN.test(normalizedTicket)
+  ) {
+    throw new AppError("El número de ticket contiene caracteres no permitidos");
+  }
+
   return normalizedTicket;
 }
 
@@ -40,10 +50,19 @@ function normalizeTicketValidationResponse(
   result: NetSuiteTicketValidationResponse,
   requestedTicket: string
 ): TicketValidationApiResponse {
+  const status =
+    result.status === "encontrado" && result.orderStatus !== "F"
+      ? "no_elegible"
+      : result.status;
+  const message =
+    status === "no_elegible" && result.status === "encontrado"
+      ? "La Orden de Venta no tiene un estado elegible para facturación."
+      : result.message;
+
   return {
-    success: isSuccessfulStatus(result.status),
-    status: result.status,
-    message: result.message,
+    success: isSuccessfulStatus(status),
+    status,
+    message,
     data: {
       ticket: result.ticket ?? requestedTicket,
       salesOrderId: result.salesOrderId,
@@ -54,6 +73,7 @@ function normalizeTicketValidationResponse(
       dateCreated: result.dateCreated,
       ovFacturableEnPortal: result.ovFacturableEnPortal,
       ticketFacturado: result.ticketFacturado,
+      orderStatus: result.orderStatus,
       matches: result.matches,
       ticketField: result.ticketField
     }

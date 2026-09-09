@@ -18,6 +18,7 @@ type ValidationResponse = {
     dateCreated?: string;
     ovFacturableEnPortal?: boolean | string;
     ticketFacturado?: boolean | string;
+    orderStatus?: string;
     matches?: number;
     ticketField?: string;
   };
@@ -53,6 +54,15 @@ function BillingStartPageContent() {
       return;
     }
 
+    const normalizedTicket = ticket.trim();
+
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(normalizedTicket)) {
+      setErrorMessage(
+        "El ticket solo puede contener letras, números, guiones y guiones bajos."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -62,7 +72,7 @@ function BillingStartPageContent() {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ ticket: ticket })
+        body: JSON.stringify({ ticket: normalizedTicket })
       });
 
       const result = (await response.json()) as ValidationResponse;
@@ -70,7 +80,7 @@ function BillingStartPageContent() {
         success: result.success ? "true" : "false",
         status: result.status,
         message: result.message,
-        ticket: result.data?.ticket ?? ticket.trim(),
+        ticket: result.data?.ticket ?? normalizedTicket,
         salesOrderId: result.data?.salesOrderId ?? "",
         salesOrderTranId: result.data?.salesOrderTranId ?? "",
         customerId: result.data?.customerId ?? "",
@@ -85,6 +95,7 @@ function BillingStartPageContent() {
           result.data?.ticketFacturado !== undefined
             ? String(result.data.ticketFacturado)
             : "",
+        orderStatus: result.data?.orderStatus ?? "",
         matches: result.data?.matches ? String(result.data.matches) : "",
         ticketField: result.data?.ticketField ?? ""
       });
@@ -115,6 +126,11 @@ function BillingStartPageContent() {
             <input
               className="portal-input"
               type="text"
+              inputMode="text"
+              maxLength={64}
+              pattern="[A-Za-z0-9_-]+"
+              autoComplete="off"
+              spellCheck={false}
               placeholder="Ingresa tu número de folio o ticket"
               value={ticket}
               onChange={(event) => setTicket(event.target.value)}

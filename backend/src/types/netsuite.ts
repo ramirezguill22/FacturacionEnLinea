@@ -78,6 +78,7 @@ export type NetSuiteTicketValidationResponse = {
   dateCreated?: string;
   ovFacturableEnPortal?: boolean | string;
   ticketFacturado?: boolean | string;
+  orderStatus?: string;
   matches?: number;
   ticketField?: string;
   detail?: string;
@@ -141,6 +142,7 @@ export type TicketValidationApiResponse = {
     dateCreated?: string;
     ovFacturableEnPortal?: boolean | string;
     ticketFacturado?: boolean | string;
+    orderStatus?: string;
     matches?: number;
     ticketField?: string;
   };

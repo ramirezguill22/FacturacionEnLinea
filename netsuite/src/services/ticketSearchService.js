@@ -1,7 +1,7 @@
 /**
  * @NApiVersion 2.1
  */
-define(["N/search"], function(search) {
+define(["N/record", "N/search"], function(record, search) {
   const TICKET_FIELD_ID = "custbody_ticket_venta";
 
   function buildNoEncontradoResponse(ticket) {
@@ -23,7 +23,17 @@ define(["N/search"], function(search) {
     };
   }
 
-  function buildEncontradoResponse(ticket, result) {
+  function buildNoElegibleResponse(ticket, orderStatus) {
+    return {
+      ok: true,
+      status: "no_elegible",
+      message: "La Orden de Venta no tiene un estado elegible para facturación.",
+      ticket: ticket,
+      orderStatus: orderStatus
+    };
+  }
+
+  function buildEncontradoResponse(ticket, result, orderStatus) {
     return {
       ok: true,
       status: "encontrado",
@@ -36,7 +46,8 @@ define(["N/search"], function(search) {
       currency: result.getText({ name: "currency" }),
       dateCreated: result.getValue({ name: "datecreated" }),
       ovFacturableEnPortal: result.getValue({ name: "custbody_ovfacturableenportal" }),
-      ticketFacturado: result.getValue({ name: "custbody_ticket_facturado" })
+      ticketFacturado: result.getValue({ name: "custbody_ticket_facturado" }),
+      orderStatus: orderStatus
     };
   }
 
@@ -72,8 +83,21 @@ define(["N/search"], function(search) {
     }
 
     const results = salesOrderSearch.run().getRange({ start: 0, end: 1 });
+    const salesOrderId = results[0].getValue({ name: "internalid" });
+    const salesOrderRecord = record.load({
+      type: record.Type.SALES_ORDER,
+      id: salesOrderId,
+      isDynamic: false
+    });
+    const orderStatus = String(
+      salesOrderRecord.getValue({ fieldId: "orderstatus" }) || ""
+    );
 
-    return buildEncontradoResponse(ticket, results[0]);
+    if (orderStatus !== "F") {
+      return buildNoElegibleResponse(ticket, orderStatus);
+    }
+
+    return buildEncontradoResponse(ticket, results[0], orderStatus);
   }
 
   return {

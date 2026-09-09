@@ -62,7 +62,7 @@ const statusPresentationMap: Record<string, StatusPresentation> = {
     secondaryActionLabel: "Regresar al inicio",
     secondaryActionHref: "/",
     followUp:
-      "Las reglas de elegibilidad se profundizarán en la siguiente fase del proyecto."
+      "La Orden de Venta debe tener el estado requerido para continuar con la facturación en línea."
   },
   error_validacion: {
     eyebrow: "Corrección necesaria",
@@ -214,6 +214,7 @@ type ValidationResultPageProps = {
     dateCreated?: string;
     ovFacturableEnPortal?: string;
     ticketFacturado?: string;
+    orderStatus?: string;
   }>;
 };
 
@@ -236,13 +237,18 @@ export default async function ValidationResultPage({
   const dateCreated = resolvedSearchParams.dateCreated ?? "";
   const ovFacturableEnPortal = resolvedSearchParams.ovFacturableEnPortal ?? "";
   const ticketFacturado = resolvedSearchParams.ticketFacturado ?? "";
+  const orderStatus = resolvedSearchParams.orderStatus ?? "";
   const totalDisplay = [total, currency].filter(Boolean).join(" ");
   const shouldShowTotalCard = Boolean(totalDisplay || salesOrderId);
   const isCreatedInCurrentMonth = isDateInCurrentMonth(dateCreated);
   const isOvFacturableEnPortal = parseNetSuiteBoolean(ovFacturableEnPortal) === true;
   const isTicketNotFacturado = parseNetSuiteBoolean(ticketFacturado) === false;
+  const hasEligibleOrderStatus = orderStatus === "F";
   const isTicketValidForOnlineBilling =
-    isCreatedInCurrentMonth && isOvFacturableEnPortal && isTicketNotFacturado;
+    isCreatedInCurrentMonth &&
+    isOvFacturableEnPortal &&
+    isTicketNotFacturado &&
+    hasEligibleOrderStatus;
   const fiscalDataQuery = new URLSearchParams({
     customerId: customerId,
     ticket: ticket,
@@ -251,7 +257,7 @@ export default async function ValidationResultPage({
     currency: currency
   }).toString();
   const shouldShowTicketValidationSection = Boolean(
-    dateCreated || ovFacturableEnPortal || ticketFacturado
+    dateCreated || ovFacturableEnPortal || ticketFacturado || orderStatus
   );
   const presentation =
     statusPresentationMap[status] ?? statusPresentationMap.sin_resultado;
@@ -388,6 +394,13 @@ export default async function ValidationResultPage({
                     <span className="portal-result-meta__label">ticketFacturado</span>
                     <strong className="portal-result-meta__value">
                       {ticketFacturado || "No disponible"}
+                    </strong>
+                  </div>
+
+                  <div className="portal-result-meta">
+                    <span className="portal-result-meta__label">orderstatus</span>
+                    <strong className="portal-result-meta__value">
+                      {orderStatus || "No disponible"}
                     </strong>
                   </div>
                 </div>

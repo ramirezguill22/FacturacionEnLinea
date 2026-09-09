@@ -3,6 +3,9 @@
  * @NScriptType Restlet
  */
 define(["N/log", "../services/ticketSearchService", "../services/customerFiscalInfoService", "../services/usoCfdiCatalogService"], function(log, ticketSearchService, customerFiscalInfoService, usoCfdiCatalogService) {
+  const MAX_TICKET_LENGTH = 64;
+  const TICKET_PATTERN = /^[A-Za-z0-9_-]+$/;
+
   function getTicketFromRequest(requestBody) {
     if (typeof requestBody === "string") {
       return requestBody.trim();
@@ -117,7 +120,7 @@ define(["N/log", "../services/ticketSearchService", "../services/customerFiscalI
         }
       });
 
-      if (!ticket) {
+      if (!ticket || ticket.length > MAX_TICKET_LENGTH || !TICKET_PATTERN.test(ticket)) {
         return buildValidationErrorResponse();
       }
 
