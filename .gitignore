@@ -15,6 +15,7 @@ pnpm-debug.log*
 *.tsbuildinfo
 
 # Documentacion local de seguimiento del proyecto
+/CLAUDE.md
 /README.md
 /agents.md
 /agents_inicial.md
